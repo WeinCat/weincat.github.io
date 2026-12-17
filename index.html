@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeinCat — 数学与作品</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(88%,1240px);color:#151515;background:#fdfdfb;font:16px Arial,'Microsoft YaHei',sans-serif}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}header,footer,nav,.row,.heading,figcaption,.controls{display:flex;align-items:center;justify-content:space-between;gap:22px}header{height:88px;border-bottom:1px solid}nav{font-size:14px;gap:32px}b{letter-spacing:-1px;font-size:21px}main{display:grid;grid-template-columns:56% 44%;align-items:center;padding:clamp(50px,7vw,105px) 0}small,figcaption,footer,.num{font:13px monospace;letter-spacing:1px}h1{font:normal min(12.3vw,177px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.085em;margin:22px 0 26px -.04em}p{color:#555;line-height:1.8;margin:0}figure{margin:0 auto;width:90%}svg{width:100%;display:block}figcaption{margin-top:22px;justify-content:center}button{background:none;border:1px solid #aaa;border-radius:50%;width:34px;height:34px;cursor:pointer;font:20px Arial;color:inherit}button:hover{background:black;color:white}.controls{gap:8px}.heading{border-bottom:2px solid;padding-bottom:18px}h2{margin:0;font-size:26px}.row{border-bottom:1px solid #ccc;padding:26px 0;gap:4vw;overflow-wrap:anywhere}.row div{flex:1}.row strong{font-size:21px;font-weight:500}.row p{font-size:14px;margin-top:7px}.num,footer{color:#666}footer{padding:65px 0}dialog{width:min(94%,600px);border:1px solid;padding:30px}dialog::backdrop{background:#0006}dialog p{margin:18px 0}input{width:100%;accent-color:black}label{display:block;margin:18px 0}
+@media(max-width:740px){main{display:block;padding:42px 0}figure{width:min(88%,360px);margin-top:36px}h1{font-size:23vw;margin:14px 0}header{height:70px}nav{gap:16px}p{font-size:14px}.row small{display:none}.row{gap:10px}.row strong{font-size:18px}footer{font-size:11px}figcaption{margin-top:12px}}
+</style>
+<header><b>W/C</b><nav><a href="#works">作品</a><a href="https://github.com/WeinCat">GitHub ↗</a></nav></header>
+<main><div><small>MATHEMATICS / PORTFOLIO</small><h1>WeinCat</h1><p>你好，我是 WeinCat，正在学习数学。<br>这里收录我的数学小实验和代码作品。</p></div>
+<figure><svg viewBox="-220 -160 440 320" role="img" aria-label="利萨茹曲线"><path fill="none" stroke="currentColor" stroke-width="1.35"/></svg><figcaption><span id="caption"></span><div class="controls"><button aria-label="减小横向频率" id="minus">−</button><button aria-label="增大横向频率" id="plus">+</button></div></figcaption></figure></main>
+<section id="works"><div class="heading"><h2>作品</h2><small>PROJECTS</small></div>
+<a href="#curve" class="row" id="openCurve"><span class="num">01</span><div><strong>利萨茹曲线</strong><p>调整频率与相位，观察平面曲线的对称性。</p></div><small>交互实验</small> ↗</a></section>
+<footer>© WeinCat <a href="https://github.com/WeinCat?tab=repositories">全部 GitHub 仓库 ↗</a></footer>
+<dialog><div class="heading"><h2>利萨茹曲线</h2><button aria-label="关闭" id="closeCurve">×</button></div><p>x = sin(at + φ)　 y = sin(bt)　 t ∈ [0, 2π]</p><svg viewBox="-220 -160 440 320"><path fill="none" stroke="black" stroke-width="1.35"/></svg>
+<label>横向频率 a <output></output><input type="range" min="1" max="12" value="5"></label>
+<label>纵向频率 b <output></output><input type="range" min="1" max="12" value="4"></label>
+<label>相位 φ（度） <output></output><input type="range" min="0" max="360" value="35"></label></dialog>
+<script>
+const q=s=>document.querySelector(s),inputs=[...document.querySelectorAll('input')],dialog=q('dialog')
+function draw(){
+const [a,b,f]=inputs.map(i=>{i.previousElementSibling.value=i.value;return +i.value})
+q('#caption').textContent='a : b = '+a+' : '+b+'   φ = '+f+'°'
+let d='M'
+for(let i=0;i<2400;i++){let t=i*Math.PI/1200;d+=(205*Math.sin(a*t+f*Math.PI/180)).toFixed(2)+','+(-147*Math.sin(b*t)).toFixed(2)+' '}
+document.querySelectorAll('path').forEach(p=>p.setAttribute('d',d+'Z'))
+}
+inputs.forEach(i=>i.oninput=draw)
+function shift(n){inputs[0].value=(+inputs[0].value+11+n)%12+1;draw()}
+q('#minus').onclick=()=>shift(-1);q('#plus').onclick=()=>shift(1)
+q('#openCurve').onclick=e=>{e.preventDefault();dialog.showModal()}
+q('#closeCurve').onclick=()=>dialog.close()
+draw()
+fetch('https://api.github.com/users/WeinCat/repos?sort=pushed&per_page=100').then(r=>r.json()).then(data=>data.filter(r=>!r.fork&&!r.private&&r.name.toLowerCase()!=='weincat.github.io').slice(0,6).forEach((r,i)=>{
+const row=q('#openCurve').cloneNode(true);row.removeAttribute('id');row.href='https://github.com/WeinCat/'+encodeURIComponent(r.name)
+for(const [sel,val] of Object.entries({'.num':'0'+(i+2),strong:r.name,p:r.description||'',small:r.language||'GitHub'}))row.querySelector(sel).textContent=val
+q('#works').append(row)
+})).catch(()=>{})
+</script></html>
